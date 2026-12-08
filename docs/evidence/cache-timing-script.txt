@@ -1,0 +1,4 @@
+MISS: 4.64, 4.44, 3.32 ms | average 4.14 ms
+HIT: 2.62, 2.77, 1.79 ms | average 2.40 ms
+MISS: 5.02, 3.87, 3.62 ms | average 4.17 ms
+HIT: 2.55, 1.90, 1.43 ms | average 1.96 ms

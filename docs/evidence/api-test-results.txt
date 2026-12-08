@@ -1,0 +1,21 @@
+  PASS register ignores client role and hides password
+  PASS duplicate email -> 409
+  PASS schema validation -> 400 with message list
+  PASS malformed JSON -> 400
+  PASS wrong password -> 401
+  PASS login returns JWT with id, role, 1h expiry
+  PASS missing, invalid and expired token -> 401
+  PASS role restrictions -> 403
+  PASS validateAppointment rejects bad input -> 400
+  PASS unavailable or unknown doctor -> 400
+  PASS booking -> 201, server fee 400 for video, client fee/status ignored
+  PASS in-person fee equals consultation fee
+  PASS double booking -> 409
+  PASS two simultaneous requests: exactly one 201 and one 409
+  PASS my appointments: own only, newest first, doctor populated
+  PASS cancel by non-owner -> 403
+  PASS cancel own -> 200, again -> 400, slot reusable
+  PASS status moves forward one step only
+  PASS bad id -> 400, unknown id -> 404, unknown route -> 404
+  PASS cache: MISS, HIT, invalidated by doctor PATCH
+20 passed, 0 failed

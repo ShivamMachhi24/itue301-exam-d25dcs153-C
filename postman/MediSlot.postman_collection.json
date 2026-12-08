@@ -1,0 +1,292 @@
+{
+  "info": {
+    "name": "MediSlot",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:5000/api/v1"
+    },
+    {
+      "key": "date",
+      "value": "2026-12-20"
+    },
+    {
+      "key": "doctorPassword",
+      "value": ""
+    },
+    {
+      "key": "patientToken",
+      "value": ""
+    },
+    {
+      "key": "doctorToken",
+      "value": ""
+    },
+    {
+      "key": "doctorId",
+      "value": ""
+    },
+    {
+      "key": "appointmentId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Register patient",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Demo Patient\",\n  \"email\": \"demo@medislot.test\",\n  \"phone\": \"9876543210\",\n  \"password\": \"Patient@123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "02 Login patient",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"demo@medislot.test\",\n  \"password\": \"Patient@123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('patientToken', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Login doctor",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"doctor@medislot.test\",\n  \"password\": \"{{doctorPassword}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('doctorToken', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 List doctors (MISS then HIT)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/doctors",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const d = pm.response.json().doctors.find(x => x.isAvailable);",
+              "pm.collectionVariables.set('doctorId', d._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Book appointment (201)",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/appointments",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{patientToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"doctorId\": \"{{doctorId}}\",\n  \"date\": \"{{date}}\",\n  \"timeSlot\": \"09:00\",\n  \"visitType\": \"video\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) pm.collectionVariables.set('appointmentId', pm.response.json().appointment._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Book same slot again (409)",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/appointments",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{patientToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"doctorId\": \"{{doctorId}}\",\n  \"date\": \"{{date}}\",\n  \"timeSlot\": \"09:00\",\n  \"visitType\": \"video\"\n}"
+        }
+      }
+    },
+    {
+      "name": "07 My appointments",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/appointments/my",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{patientToken}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "08 Cancel appointment",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/appointments/{{appointmentId}}/cancel",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{patientToken}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "09 Book again after cancel (201)",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/appointments",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{patientToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"doctorId\": \"{{doctorId}}\",\n  \"date\": \"{{date}}\",\n  \"timeSlot\": \"09:00\",\n  \"visitType\": \"video\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) pm.collectionVariables.set('appointmentId', pm.response.json().appointment._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Move status to checked-in",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/appointments/{{appointmentId}}/status",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{doctorToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"checked-in\"\n}"
+        }
+      }
+    },
+    {
+      "name": "11 Skip a status (400)",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/appointments/{{appointmentId}}/status",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{doctorToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"completed\"\n}"
+        }
+      }
+    },
+    {
+      "name": "12 Toggle doctor availability",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/doctors/{{doctorId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{doctorToken}}"
+          }
+        ]
+      }
+    }
+  ]
+}
